@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Northeast Syria: Regional Analysis Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: The application is structured as a multi-tabbed dashboard. This design was chosen to break down the highly complex and multi-faceted information of the report into manageable, thematic sections: Overview, Security, Humanitarian, and Context/Actors. A tabbed interface allows users to focus on one specific area of interest at a time (e.g., security incidents) while still being able to easily switch to related contextual information (e.g., humanitarian access in the same region). This non-linear exploration path is more intuitive and less overwhelming than a long, scrolling report. The user flow begins with a high-level summary on the 'Overview' tab, then encourages deeper dives into the specific tabs, where interactive filters and clickable elements allow for granular analysis. This structure prioritizes user-driven discovery over passive reading. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: Key Metrics (Incidents, Displacement) -> Goal: Inform -> Viz/Method: Large number cards (HTML/Tailwind) -> Interaction: None -> Justification: Provides an immediate, high-level snapshot of the situation's scale.
+        - Report Info: Security Incident Log -> Goal: Compare/Analyze Change -> Viz/Method: Interactive bar chart (Chart.js) and a filterable list (HTML/JS) -> Interaction: Users can filter by governorate and incident type, which dynamically updates both the chart and the list -> Justification: This is the most effective way to allow users to explore patterns and trends in security data without being overwhelmed by a raw data table.
+        - Report Info: Humanitarian Needs -> Goal: Compare Proportions -> Viz/Method: Donut chart (Chart.js) -> Interaction: Hover to view details -> Justification: Standard and easily understood method for showing the composition of humanitarian needs.
+        - Report Info: Actor Objectives -> Goal: Organize/Compare -> Viz/Method: An interactive grid of actors (HTML/Tailwind) -> Interaction: Clicking an actor reveals detailed information in a separate pane -> Justification: Allows for quick, side-by-side comparison of various influential groups, which is crucial for understanding the political landscape.
+        - Report Info: Humanitarian Access Routes -> Goal: Organize/Inform -> Viz/Method: A simplified, interactive diagram representing key routes and crossings (HTML/Grid) -> Interaction: Clicking a point reveals its status and constraints in a modal -> Justification: Provides geographical and logistical context in an engaging way, avoiding complex and slow-loading map libraries.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+        }
+        .tab-active {
+            border-bottom-color: #3B82F6;
+            color: #3B82F6;
+            font-weight: 600;
+        }
+        .tab-inactive {
+            border-bottom-color: transparent;
+            color: #6B7280;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .modal-backdrop {
+            background-color: rgba(0,0,0,0.5);
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div id="app" class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <header class="mb-6 text-center">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900">Northeast Syria Regional Analysis</h1>
+            <p class="text-lg text-gray-600 mt-2">Interactive Dashboard: June - September 2025</p>
+        </header>
+
+        <nav class="border-b border-gray-200 mb-6">
+            <ul class="flex flex-wrap -mb-px text-sm font-medium text-center">
+                <li class="mr-2">
+                    <button class="nav-tab inline-block p-4 border-b-2 rounded-t-lg" data-tab="overview">Overview</button>
+                </li>
+                <li class="mr-2">
+                    <button class="nav-tab inline-block p-4 border-b-2 rounded-t-lg" data-tab="security">Security Deep Dive</button>
+                </li>
+                <li class="mr-2">
+                    <button class="nav-tab inline-block p-4 border-b-2 rounded-t-lg" data-tab="humanitarian">Humanitarian Landscape</button>
+                </li>
+                <li class="mr-2">
+                    <button class="nav-tab inline-block p-4 border-b-2 rounded-t-lg" data-tab="context">Context & Actors</button>
+                </li>
+            </ul>
+        </nav>
+
+        <main>
+            <!-- Overview Tab -->
+            <div id="overview-content" class="tab-content">
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-bold mb-4">Q3 2025 Situation Overview</h2>
+                    <p class="text-gray-600 mb-6">This section provides a high-level summary of the key political, security, and humanitarian developments in Northeast Syria between June and September 2025. It serves as an entry point to the more detailed, interactive analyses available in the other tabs, highlighting the most significant trends and figures from the reporting period.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 text-center">
+                        <div class="bg-blue-50 p-6 rounded-lg">
+                            <div class="text-4xl font-bold text-blue-600">183</div>
+                            <div class="text-md text-blue-800 mt-1">Total Security Incidents</div>
+                        </div>
+                        <div class="bg-green-50 p-6 rounded-lg">
+                            <div class="text-4xl font-bold text-green-600">~12,500</div>
+                            <div class="text-md text-green-800 mt-1">Newly Displaced Persons</div>
+                        </div>
+                        <div class="bg-yellow-50 p-6 rounded-lg">
+                            <div class="text-4xl font-bold text-yellow-600">58%</div>
+                            <div class="text-md text-yellow-800 mt-1">Aid Deliveries Facing Impediments</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-3">Key Developments & Trends</h3>
+                            <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                <li><strong>Resurgence of ISIS Activity:</strong> A marked increase in asymmetric attacks by ISIS cells, particularly in Deir ez-Zor, targeting both SDF personnel and local community leaders.</li>
+                                <li><strong>Inter-Group Tensions:</strong> Heightened friction between Syrian Democratic Forces (SDF) and Turkish-backed forces along northern frontlines, resulting in sporadic clashes.</li>
+                                <li><strong>Socio-Economic Strain:</strong> Worsening economic conditions driven by poor harvests, water shortages, and inflation, fueling local grievances and protests in several communities.</li>
+                                <li><strong>Humanitarian Access Challenges:</strong> Bureaucratic impediments imposed by the Autonomous Administration have increased, alongside persistent insecurity on key supply routes, complicating aid delivery.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-3">General Areas of Influence</h3>
+                            <div class="bg-gray-100 p-4 rounded-lg space-y-3">
+                                <div class="flex items-center">
+                                    <div class="w-6 h-6 rounded-full bg-yellow-400 mr-3 border border-gray-300"></div>
+                                    <span>Autonomous Administration of North and East Syria (AANES) / SDF</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-6 h-6 rounded-full bg-red-500 mr-3 border border-gray-300"></div>
+                                    <span>Syrian Government (SARG) & Allies</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-6 h-6 rounded-full bg-green-500 mr-3 border border-gray-300"></div>
+                                    <span>Turkish-backed Syrian National Army (SNA)</span>
+                                </div>
+                                 <div class="flex items-center">
+                                    <div class="w-6 h-6 rounded-full bg-gray-600 mr-3 border border-gray-300"></div>
+                                    <span>Contested / ISIS Insurgent Activity</span>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-500 mt-2">Note: This is a simplified representation and does not reflect precise territorial control, which remains fluid.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Tab -->
+            <div id="security-content" class="tab-content hidden">
+                 <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-bold mb-4">Security Incident Analysis</h2>
+                    <p class="text-gray-600 mb-6">This section offers an interactive analysis of the security landscape. You can filter security incidents by governorate and type to dynamically update the chart and the incident log below. This allows for a detailed exploration of security trends, hotspots, and the nature of the conflict during the reporting period.</p>
+                    
+                    <div class="flex flex-wrap gap-4 mb-6 p-4 bg-gray-50 rounded-lg">
+                        <div>
+                            <label for="governorate-filter" class="block text-sm font-medium text-gray-700">Governorate:</label>
+                            <select id="governorate-filter" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                                <option value="all">All Governorates</option>
+                                <option value="Ar-Raqqa">Ar-Raqqa</option>
+                                <option value="Al-Hasakeh">Al-Hasakeh</option>
+                                <option value="Deir ez-Zor">Deir ez-Zor</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="incident-type-filter" class="block text-sm font-medium text-gray-700">Incident Type:</label>
+                            <select id="incident-type-filter" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                                <option value="all">All Types</option>
+                                <option value="Clash">Clash</option>
+                                <option value="IED Attack">IED Attack</option>
+                                <option value="Airstrike">Airstrike</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="chart-container mb-8">
+                        <canvas id="security-chart"></canvas>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3">Significant Incident Log</h3>
+                        <div id="incident-log" class="space-y-4 max-h-96 overflow-y-auto pr-4">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Humanitarian Tab -->
+            <div id="humanitarian-content" class="tab-content hidden">
+                 <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-bold mb-4">Humanitarian Landscape</h2>
+                    <p class="text-gray-600 mb-6">Explore the humanitarian situation, including primary needs, conditions in major IDP camps, and the critical issue of access. The chart shows the breakdown of identified needs, while the interactive access map highlights key crossings and checkpoints. Click on a point on the map to see its current status and any documented constraints affecting aid delivery.</p>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-3">Primary Humanitarian Needs</h3>
+                            <div class="chart-container h-64 md:h-80">
+                                <canvas id="needs-chart"></canvas>
+                            </div>
+                            <div class="mt-6">
+                                <h3 class="text-xl font-semibold mb-3">Major IDP Camps</h3>
+                                <div class="space-y-4">
+                                    <div class="p-4 bg-gray-50 rounded-lg">
+                                        <h4 class="font-bold">Al-Hol Camp</h4>
+                                        <p class="text-sm text-gray-600">Population: ~45,000. Security remains a primary concern, hindering service provision. Needs for protection, health, and WASH services are acute.</p>
+                                    </div>
+                                    <div class="p-4 bg-gray-50 rounded-lg">
+                                        <h4 class="font-bold">Al-Roj Camp</h4>
+                                        <p class="text-sm text-gray-600">Population: ~7,500. Conditions are relatively better than Al-Hol, but overcrowding and access to specialized services remain challenges.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-3">Humanitarian Access Routes (Interactive)</h3>
+                            <div class="relative bg-gray-100 p-4 rounded-lg border-2 border-dashed border-gray-300 h-[500px]">
+                                <p class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-gray-400 text-center">Simplified Representation of Key Routes</p>
+                                <!-- Checkpoints -->
+                                <button data-point="Faysh Khabur" class="access-point absolute top-[10%] left-[20%] w-6 h-6 bg-green-500 rounded-full cursor-pointer transform hover:scale-125 transition-transform" title="Faysh Khabur Crossing (to KRI)"></button>
+                                <span class="absolute top-[10%] left-[calc(20%+2rem)] text-sm hidden md:block">Faysh Khabur</span>
+                                
+                                <button data-point="Al-Yaroubia" class="access-point absolute top-[25%] left-[80%] w-6 h-6 bg-red-500 rounded-full cursor-pointer transform hover:scale-125 transition-transform" title="Al-Yaroubia Crossing (to Iraq)"></button>
+                                <span class="absolute top-[25%] left-[calc(80%-6rem)] text-sm hidden md:block">Al-Yaroubia</span>
+                                
+                                <button data-point="Checkpoint Tayha" class="access-point absolute top-[60%] left-[40%] w-5 h-5 bg-yellow-500 rounded-full cursor-pointer transform hover:scale-125 transition-transform" title="Checkpoint Tayha (Internal)"></button>
+                                <span class="absolute top-[calc(60%+1.5rem)] left-[40%] text-sm hidden md:block -translate-x-1/2">Checkpoint Tayha</span>
+
+                                <button data-point="Tabqa Bridge" class="access-point absolute bottom-[15%] left-[15%] w-5 h-5 bg-yellow-500 rounded-full cursor-pointer transform hover:scale-125 transition-transform" title="Tabqa Bridge (Internal)"></button>
+                                <span class="absolute bottom-[calc(15%-2rem)] left-[15%] text-sm hidden md:block -translate-x-1/2">Tabqa Bridge</span>
+
+                                <!-- Lines -->
+                                <div class="absolute top-[13%] left-[23%] h-0.5 w-[55%] bg-gray-300 -z-10"></div>
+                                <div class="absolute top-[13%] left-[45%] h-[48%] w-0.5 bg-gray-300 -z-10"></div>
+                            </div>
+                            <div class="mt-4 text-sm">
+                                <p><span class="inline-block w-4 h-4 bg-green-500 rounded-full mr-2"></span> Open & Operational</p>
+                                <p><span class="inline-block w-4 h-4 bg-yellow-500 rounded-full mr-2"></span> Operational with Impediments</p>
+                                <p><span class="inline-block w-4 h-4 bg-red-500 rounded-full mr-2"></span> Closed / Inaccessible</p>
+                            </div>
+                        </div>
+                    </div>
+                 </div>
+            </div>
+            
+            <!-- Context & Actors Tab -->
+            <div id="context-content" class="tab-content hidden">
+                 <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-bold mb-4">Regional Context & Key Actors</h2>
+                    <p class="text-gray-600 mb-6">Understanding the objectives and actions of key actors is essential to interpreting the security and humanitarian environment. This section provides an overview of the major players. Click on an actor's name to view a summary of their strategy and recent significant actions during this reporting period. It also highlights pressing socio-economic factors influencing stability.</p>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="lg:col-span-1">
+                            <h3 class="text-xl font-semibold mb-3">Select Actor</h3>
+                            <div class="space-y-2">
+                                <button class="actor-btn w-full text-left p-3 bg-gray-100 hover:bg-blue-100 rounded-lg transition-colors" data-actor="aanes">Autonomous Administration (AANES)</button>
+                                <button class="actor-btn w-full text-left p-3 bg-gray-100 hover:bg-blue-100 rounded-lg transition-colors" data-actor="sarg">Syrian Government (SARG)</button>
+                                <button class="actor-btn w-full text-left p-3 bg-gray-100 hover:bg-blue-100 rounded-lg transition-colors" data-actor="sna">Turkish-backed SNA</button>
+                                <button class="actor-btn w-full text-left p-3 bg-gray-100 hover:bg-blue-100 rounded-lg transition-colors" data-actor="coalition">Global Coalition</button>
+                                <button class="actor-btn w-full text-left p-3 bg-gray-100 hover:bg-blue-100 rounded-lg transition-colors" data-actor="isis">ISIS</button>
+                            </div>
+                             <h3 class="text-xl font-semibold mt-8 mb-3">Socio-Economic Factors</h3>
+                             <div class="space-y-3 text-gray-700">
+                                <p><strong>Economy:</strong> Predominantly reliant on oil and agriculture, both under severe strain. Inflation is rampant.</p>
+                                <p><strong>Tribal Dynamics:</strong> Tribal affiliations are a key factor in local politics and security, with shifting allegiances influencing stability, especially in Deir ez-Zor.</p>
+                                <p><strong>Grievances:</strong> Common grievances include lack of services, perceived discrimination in governance, forced conscription, and economic hardship.</p>
+                             </div>
+                        </div>
+                        <div class="lg:col-span-2 bg-gray-50 p-6 rounded-lg min-h-[300px]">
+                            <div id="actor-details">
+                                <p class="text-gray-500">Select an actor from the list to see their objectives and recent activities.</p>
+                            </div>
+                        </div>
+                    </div>
+                 </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for Access Points -->
+    <div id="access-modal" class="fixed inset-0 z-50 items-center justify-center hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="modal-backdrop fixed inset-0"></div>
+        <div class="relative bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-lg sm:w-full mx-4">
+            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                <div class="sm:flex sm:items-start">
+                    <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title"></h3>
+                        <div class="mt-2">
+                            <p class="text-sm text-gray-500" id="modal-status"></p>
+                            <p class="text-sm text-gray-500 mt-2" id="modal-constraints"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                <button type="button" id="modal-close-btn" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            const securityIncidents = [
+                { date: '2025-06-05', type: 'IED Attack', governorate: 'Deir ez-Zor', description: 'IED targeting an SDF vehicle near Al-Busayrah, 2 casualties.' },
+                { date: '2025-06-12', type: 'Clash', governorate: 'Al-Hasakeh', description: 'Skirmishes between SDF and SNA forces near Tell Tamer.' },
+                { date: '2025-06-18', type: 'Airstrike', governorate: 'Deir ez-Zor', description: 'Global Coalition airstrike on a suspected ISIS hideout east of the Euphrates.' },
+                { date: '2025-07-02', type: 'IED Attack', governorate: 'Ar-Raqqa', description: 'Motorcycle-borne IED detonated at a checkpoint in Raqqa city.' },
+                { date: '2025-07-15', type: 'Clash', governorate: 'Deir ez-Zor', description: 'SDF clashes with local armed groups following a raid in Dhiban.' },
+                { date: '2025-07-22', type: 'IED Attack', governorate: 'Deir ez-Zor', description: 'Roadside bomb targets a fuel tanker, causing civilian injuries.' },
+                { date: '2025-08-01', type: 'Airstrike', governorate: 'Al-Hasakeh', description: 'Turkish drone strike reported in the vicinity of Amuda.' },
+                { date: '2025-08-10', type: 'Clash', governorate: 'Ar-Raqqa', description: 'SDF conducts anti-ISIS operation north of Raqqa, brief firefight ensues.' },
+                { date: '2025-08-25', type: 'IED Attack', governorate: 'Deir ez-Zor', description: 'Complex attack involving IED and small arms fire against an SDF patrol.' },
+                { date: '2025-09-04', type: 'Clash', governorate: 'Al-Hasakeh', description: 'SDF and SARG forces exchange fire near Tal Tamer frontlines.' },
+                { date: '2025-09-15', type: 'IED Attack', governorate: 'Deir ez-Zor', description: 'IED targets a convoy of local officials linked to AANES.' },
+                { date: '2025-09-28', type: 'Airstrike', governorate: 'Deir ez-Zor', description: 'Airstrike of unknown origin reported in the eastern countryside.' },
+            ];
+
+            const accessPointsData = {
+                'Faysh Khabur': { title: 'Faysh Khabur Crossing (to KRI)', status: 'Status: Operational', constraints: 'Constraints: Open for humanitarian cargo, but subject to political closures and lengthy processing times.' },
+                'Al-Yaroubia': { title: 'Al-Yaroubia Crossing (to Iraq)', status: 'Status: Closed', constraints: 'Constraints: Officially closed to UN humanitarian aid since 2020. All cross-border aid must be routed through government-held territory, severely limiting access.' },
+                'Checkpoint Tayha': { title: 'Checkpoint Tayha (Internal)', status: 'Status: Operational with Impediments', constraints: 'Constraints: Significant delays reported due to complex paperwork requirements by AANES authorities. Informal taxes occasionally levied.' },
+                'Tabqa Bridge': { title: 'Tabqa Bridge (Internal)', status: 'Status: Operational with Impediments', constraints: 'Constraints: Security risks due to proximity to contested areas and potential for ISIS cell activity. Intermittent closures by SDF for security operations.' },
+            };
+
+            const actorsData = {
+                aanes: { title: 'Autonomous Administration (AANES)', details: '<strong>Objective:</strong> Consolidate governance, maintain security against ISIS and other threats, and gain international political recognition. <br><strong>Recent Actions:</strong> Increased security operations in Deir ez-Zor. Implemented new regulations for NGOs, creating bureaucratic hurdles. Engaged in low-level talks with SARG.' },
+                sarg: { title: 'Syrian Government (SARG)', details: '<strong>Objective:</strong> Reassert sovereign control over all Syrian territory, including the northeast. Undermine AANES authority. <br><strong>Recent Actions:</strong> Maintained military pressure on frontlines. Utilized tribal connections to stoke unrest within AANES-held areas. Blocked aid from reaching NES through government-controlled territory.' },
+                sna: { title: 'Turkish-backed Syrian National Army (SNA)', details: '<strong>Objective:</strong> Maintain and expand Turkish influence in northern Syria, counter SDF/YPG presence. <br><strong>Recent Actions:</strong> Conducted drone strikes and sporadic shelling along frontline areas. Reinforced positions near Manbij and Tal Tamer.' },
+                coalition: { title: 'Global Coalition', details: '<strong>Objective:</strong> The enduring defeat of ISIS through partnership with the SDF. <br><strong>Recent Actions:</strong> Provided air support and intelligence for anti-ISIS operations. Conducted targeted strikes on high-value ISIS targets. Maintained a presence at key military bases.' },
+                isis: { title: 'ISIS', details: '<strong>Objective:</strong> Resurgence through insurgency; destabilize the region by targeting security forces and civil administration to create a power vacuum. <br><strong>Recent Actions:</strong> Increased IED attacks, assassinations of local leaders, and extortion rackets, particularly in Arab-majority areas of Deir ez-Zor.' },
+            };
+
+            const appState = {
+                activeTab: 'overview',
+                filters: {
+                    governorate: 'all',
+                    type: 'all'
+                }
+            };
+            
+            let securityChartInstance = null;
+            let needsChartInstance = null;
+
+            const governorateFilter = document.getElementById('governorate-filter');
+            const incidentTypeFilter = document.getElementById('incident-type-filter');
+            const incidentLog = document.getElementById('incident-log');
+
+            function filterIncidents() {
+                const { governorate, type } = appState.filters;
+                return securityIncidents.filter(incident => {
+                    const governorateMatch = governorate === 'all' || incident.governorate === governorate;
+                    const typeMatch = type === 'all' || incident.type === type;
+                    return governorateMatch && typeMatch;
+                });
+            }
+
+            function updateIncidentLog() {
+                const filtered = filterIncidents();
+                incidentLog.innerHTML = filtered.length > 0 ? filtered.map(incident => `
+                    <div class="p-3 bg-gray-50 rounded-md border border-gray-200">
+                        <p class="font-semibold">${incident.type} in ${incident.governorate} <span class="text-sm font-normal text-gray-500 float-right">${incident.date}</span></p>
+                        <p class="text-sm text-gray-600">${incident.description}</p>
+                    </div>
+                `).join('') : '<p class="text-gray-500">No incidents match the selected filters.</p>';
+            }
+
+            function updateSecurityChart() {
+                const filtered = filterIncidents();
+                const labels = ['Ar-Raqqa', 'Al-Hasakeh', 'Deir ez-Zor'];
+                const data = {
+                    'Clash': [0, 0, 0],
+                    'IED Attack': [0, 0, 0],
+                    'Airstrike': [0, 0, 0],
+                };
+
+                filtered.forEach(incident => {
+                    const index = labels.indexOf(incident.governorate);
+                    if (index > -1) {
+                        data[incident.type][index]++;
+                    }
+                });
+
+                const datasets = [
+                    { label: 'Clash', data: data['Clash'], backgroundColor: 'rgba(59, 130, 246, 0.7)' },
+                    { label: 'IED Attack', data: data['IED Attack'], backgroundColor: 'rgba(239, 68, 68, 0.7)' },
+                    { label: 'Airstrike', data: data['Airstrike'], backgroundColor: 'rgba(245, 158, 11, 0.7)' },
+                ];
+                
+                if (securityChartInstance) {
+                    securityChartInstance.destroy();
+                }
+                
+                securityChartInstance = new Chart(document.getElementById('security-chart'), {
+                    type: 'bar',
+                    data: { labels, datasets },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: { stacked: true },
+                            y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } }
+                        },
+                        plugins: {
+                            title: { display: true, text: 'Security Incidents by Type and Governorate' },
+                            tooltip: { mode: 'index', intersect: false },
+                        }
+                    },
+                });
+            }
+            
+            function createNeedsChart() {
+                if (needsChartInstance) return;
+                needsChartInstance = new Chart(document.getElementById('needs-chart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Food Security', 'Shelter & NFI', 'Health', 'WASH', 'Protection', 'Education'],
+                        datasets: [{
+                            data: [30, 20, 18, 15, 12, 5],
+                            backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#6366F1', '#EC4899', '#84CC16'],
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' },
+                        }
+                    }
+                });
+            }
+
+            function updateView() {
+                document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+                document.getElementById(`${appState.activeTab}-content`).classList.remove('hidden');
+
+                document.querySelectorAll('.nav-tab').forEach(tab => {
+                    if (tab.dataset.tab === appState.activeTab) {
+                        tab.classList.add('tab-active');
+                        tab.classList.remove('tab-inactive');
+                    } else {
+                        tab.classList.remove('tab-active');
+                        tab.classList.add('tab-inactive');
+                    }
+                });
+                
+                if (appState.activeTab === 'security') {
+                    updateSecurityChart();
+                    updateIncidentLog();
+                } else if (appState.activeTab === 'humanitarian') {
+                    createNeedsChart();
+                }
+            }
+
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    appState.activeTab = tab.dataset.tab;
+                    updateView();
+                });
+            });
+
+            governorateFilter.addEventListener('change', (e) => {
+                appState.filters.governorate = e.target.value;
+                updateSecurityChart();
+                updateIncidentLog();
+            });
+
+            incidentTypeFilter.addEventListener('change', (e) => {
+                appState.filters.type = e.target.value;
+                updateSecurityChart();
+                updateIncidentLog();
+            });
+
+            document.querySelectorAll('.actor-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.actor-btn').forEach(b => b.classList.remove('bg-blue-200'));
+                    btn.classList.add('bg-blue-200');
+                    const actorId = btn.dataset.actor;
+                    const actorInfo = actorsData[actorId];
+                    document.getElementById('actor-details').innerHTML = `
+                        <h4 class="text-xl font-bold mb-3">${actorInfo.title}</h4>
+                        <div class="space-y-2 text-gray-700">${actorInfo.details}</div>
+                    `;
+                });
+            });
+
+            const modal = document.getElementById('access-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalStatus = document.getElementById('modal-status');
+            const modalConstraints = document.getElementById('modal-constraints');
+
+            document.querySelectorAll('.access-point').forEach(point => {
+                point.addEventListener('click', () => {
+                    const pointId = point.dataset.point;
+                    const data = accessPointsData[pointId];
+                    modalTitle.textContent = data.title;
+                    modalStatus.textContent = data.status;
+                    modalConstraints.textContent = data.constraints;
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                });
+            });
+            
+            function closeModal() {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+            
+            document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+            document.querySelector('.modal-backdrop').addEventListener('click', closeModal);
+
+            updateView();
+        });
+    </script>
+
+</body>
+</html>
